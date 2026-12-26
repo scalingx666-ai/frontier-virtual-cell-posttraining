@@ -74,7 +74,7 @@ tasks/
   T1-clinical-tme/          instruction.md, task.toml, environment/Dockerfile, tests/…
 ```
 
-The `tests/settings.json` in each task currently lists one synthetic `placeholder_synthetic` setting (genes `G001…G080`) so that the Harbor verifier runs end-to-end; replace `settings.json`, `inputs/` and `golden/` with the real CellGemma held-out settings and measured DE signatures.
+The `tests/settings.json` in each task currently lists one synthetic `placeholder_synthetic` setting (genes `G001…G080`) so that the Harbor verifier runs end-to-end. The placeholder golden carries **no measured data and no calibrated reference scores**, so its reward is 0 (`calibration: missing_ref_scores`) until real `mean_shift` / `split_half` anchors and measured DE signatures are filled in. See `docs/PROVENANCE.md` for what is sourced, what is our implementation, and what is still synthetic.
 
 ## Data & leakage note
 

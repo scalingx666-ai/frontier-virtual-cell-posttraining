@@ -1,13 +1,9 @@
 {
   "task_id": "C1-small-molecule",
   "setting": "placeholder_synthetic",
-  "note": "PLACEHOLDER synthetic golden (genes G001..G080) for Harbor-format verifier smoke test only; replace with a measured CellGemma held-out DE signature and calibrated reference scores.",
+  "note": "PLACEHOLDER synthetic golden (random genes G001..G080) used only to test that the verifier runs end-to-end. It contains NO measured data and NO calibrated reference scores; reward stays 0 until ref_scores (mean_shift, split_half) and a real measured DE signature are filled in.",
   "metric": "pearson_delta",
   "k": 10,
-  "ref_scores": {
-    "mean_shift": 0.15,
-    "split_half": 0.85
-  },
   "perturbation": {
     "type": "small_molecule",
     "name": "atorvastatin",
@@ -122,5 +118,6 @@
     "G078": -0.1159,
     "G079": 0.0869,
     "G080": -0.1136
-  }
+  },
+  "placeholder": true
 }

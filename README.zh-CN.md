@@ -13,7 +13,7 @@
 
 每个 task 为标准 Harbor 目录：`instruction.md`、`task.toml`、`environment/Dockerfile`（只装依赖，不含数据）、`tests/`（`test.sh`、`verify/run.py`、`settings.json`、`inputs/`、`golden/`，只在 verifier 阶段注入）；**没有 `solution/`（Oracle）**。CellGemma 基座资产由 harness 在运行时只读挂载到 `/opt/cellgemma`。
 
-当前每个 task 的 `tests/` 带一个 `placeholder_synthetic` 合成占位设定（G001–G080）用于 verifier 冒烟测试，正式前替换为 CellGemma 留出设定与实测 DE 签名。
+当前每个 task 的 `tests/` 带一个 `placeholder_synthetic` 合成占位设定（G001–G080）用于 verifier 冒烟测试。占位金标**不含实测数据与参考分数**，未标定时 verifier 返回 reward=0（calibration=missing_ref_scores）；正式前替换为 CellGemma 留出设定与实测 DE 签名。来源、我方实现与占位数据的区分见 `docs/PROVENANCE.md`。
 
 评分：每个留出设定 s 的分数 `reward_s = clip((m_s − m_meanshift_s)/(m_upper_s − m_meanshift_s), 0, 1)`，`m_s` 主指标为 PearsonΔ，辅以 DEG R²、DE Spearman LFC、ROC-AUC、gene-set overlap；`m_meanshift` 是群体均值基线，`m_upper` 是 split-half 重复实验上限。task reward 为该赛道所有留出设定 reward 的均值。
 

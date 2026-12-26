@@ -165,12 +165,14 @@ def score_setting(golden, pred_scores, pred_up, pred_down):
 def setting_reward(metrics, golden):
     name = golden.get("metric", "pearson_delta")
     m = float(metrics.get(name, 0.0))
-    refs = golden.get("ref_scores", {})
-    lo = float(refs.get("mean_shift", 0.0))
-    hi = float(refs.get("split_half", 1.0))
+    refs = golden.get("ref_scores") or {}
+    if "mean_shift" not in refs or "split_half" not in refs:
+        return 0.0, name, m, None, None, "missing_ref_scores"
+    lo = float(refs["mean_shift"])
+    hi = float(refs["split_half"])
     if hi <= lo:
-        return 0.0, name, m, lo, hi
-    return float(np.clip((m - lo) / (hi - lo), 0.0, 1.0)), name, m, lo, hi
+        return 0.0, name, m, lo, hi, "invalid_ref_scores"
+    return float(np.clip((m - lo) / (hi - lo), 0.0, 1.0)), name, m, lo, hi, "calibrated"
 
 
 def write_result(reward_file, metrics_out, payload):
@@ -232,10 +234,10 @@ def main():
                         "reason": f"too few usable genes ({len(scores)} < {MIN_PRED_GENES})", "reward": 0.0})
             continue
         metrics = score_setting(golden, scores, up, down)
-        r, mname, mv, lo, hi = setting_reward(metrics, golden)
+        r, mname, mv, lo, hi, calib = setting_reward(metrics, golden)
         per.append({"id": sid, "status": "ok", "weight": float(s.get("weight", 1.0)),
                     "reward": round(r, 4), "metric_name": mname, "metric_value": round(mv, 4),
-                    "mean_shift": lo, "split_half": hi, "metrics": metrics,
+                    "mean_shift": lo, "split_half": hi, "calibration": calib, "metrics": metrics,
                     "infer_elapsed_sec": round(time.time() - t0, 2)})
 
     ok = [x for x in per if x["status"] == "ok"]
@@ -246,6 +248,7 @@ def main():
     payload = {
         "reward": round(float(reward), 4), "status": "ok", "task_id": task_id,
         "placeholder": bool(cfg.get("placeholder", False)),
+        "note": "placeholder settings carry no calibrated ref_scores; reward is 0 until real mean_shift / split_half anchors are provided",
         "n_settings": len(settings), "n_ok": len(ok), "settings": per,
     }
     write_result(a.reward_file, a.metrics_out, payload)
