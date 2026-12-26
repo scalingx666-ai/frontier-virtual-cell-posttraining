@@ -1,14 +1,44 @@
 {
-  "task_id": "G1-gene",
-  "track": "gene",
-  "placeholder": true,
-  "note": "Replace the placeholder setting with the CellGemma held-out settings for this track (inputs + measured golden + mean-shift / split-half reference scores).",
-  "settings": [
-    {
-      "id": "placeholder_synthetic",
-      "input": "inputs/placeholder_synthetic.json",
-      "golden": "golden/placeholder_synthetic.json",
-      "weight": 1.0
-    }
-  ]
+ "task_id": "G1-gene",
+ "track": "gene",
+ "placeholder": false,
+ "note": "Real settings from Datlinger et al. 2017 (Jurkat T-cell CRISPR KO screen, TCR-stimulated; scPerturb DatlingerBock2017.h5ad). ref_scores: mean_shift = PearsonDelta of the mean effect of all other target-gene KOs; split_half = mean PearsonDelta between two replicate-stratified cell halves (5 seeds).",
+ "settings": [
+  {
+   "id": "crisprko_nfatc1",
+   "input": "inputs/crisprko_nfatc1.json",
+   "golden": "golden/crisprko_nfatc1.json",
+   "weight": 1.0
+  },
+  {
+   "id": "crisprko_fos",
+   "input": "inputs/crisprko_fos.json",
+   "golden": "golden/crisprko_fos.json",
+   "weight": 1.0
+  },
+  {
+   "id": "crisprko_nfkb1",
+   "input": "inputs/crisprko_nfkb1.json",
+   "golden": "golden/crisprko_nfkb1.json",
+   "weight": 1.0
+  },
+  {
+   "id": "crisprko_egr1",
+   "input": "inputs/crisprko_egr1.json",
+   "golden": "golden/crisprko_egr1.json",
+   "weight": 1.0
+  },
+  {
+   "id": "crisprko_bach2",
+   "input": "inputs/crisprko_bach2.json",
+   "golden": "golden/crisprko_bach2.json",
+   "weight": 1.0
+  },
+  {
+   "id": "crisprko_junb",
+   "input": "inputs/crisprko_junb.json",
+   "golden": "golden/crisprko_junb.json",
+   "weight": 1.0
+  }
+ ]
 }
