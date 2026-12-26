@@ -109,7 +109,7 @@ tests/
 
 `run.py` 流程：加载 settings → 对每个设定把 `inputs/<setting>.json` 交给 `/app/submission/infer.py`（子进程，断网，超时保护）→ 解析 `prediction.json`（`log2fc` / 上下调列表 / `residual_sequence`）→ 与 `golden/<setting>.json` 算 PearsonΔ、DEG R²、DE Spearman、AUROC、overlap → 按公式映射 `reward_s` → 平均写 `reward.txt`、明细写 `metrics.json`。
 
-当前四个 task 的 `tests/verify/run.py` 已实现上述多设定逻辑，并各带一个 `placeholder_synthetic` 占位设定（合成 golden，G001–G080）用于 verifier 冒烟测试；正式发布前把 `settings.json` / `inputs/` / `golden/` 替换为 CellGemma 留出设定与实测 DE 签名即可。`environment/Dockerfile` 只装依赖，不打包任何数据或金标；inputs/golden 只在 verifier 阶段经 `/tests` 注入。
+当前四个 task 的 `tests/verify/run.py` 已实现上述多设定逻辑，并已填入真实实测设定：C1（3 个，GSE160244 三种药物条件）、G1（6 个，Datlinger 2017 Jurkat CRISPR 敲除）、K1（6 个，GSE96583 PBMC IFN-β 的 6 个细胞类型）、T1（6 个，GSE115978 黑色素瘤 post-treatment vs naive 的 6 个细胞类型）。`golden/<setting>.json` 中的 `gene_scores` 为实测 log1p(CP10K) pseudobulk 差，`ref_scores.mean_shift` 为“其它设定平均效应”在该设定 DE 基因上的 PearsonΔ，`ref_scores.split_half` 为同设定两半细胞（供体/重复/样本分层或随机）的 PearsonΔ，均在同批真实数据上计算。数据来源、计算规则与已知局限（例如 K1 与部分 C1 设定的 mean-shift–split-half 区间很窄）见 `docs/PROVENANCE.md`。`environment/Dockerfile` 只装依赖，不打包任何数据或金标；inputs/golden 只在 verifier 阶段经 `/tests` 注入。
 
 ## 九、Pilot 与风险
 

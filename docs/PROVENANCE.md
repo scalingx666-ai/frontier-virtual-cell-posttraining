@@ -1,34 +1,41 @@
-# 来源与占位数据说明（PROVENANCE）
+# 来源与数据说明（PROVENANCE）
 
-本文档区分：哪些来自真实联网来源、哪些是本仓库的实现/设计、哪些还是占位合成（不可当结果引用）。
+本仓库 `tasks/*/tests/` 现在使用**真实公开数据**生成每个设定（settings）的输入与金标；不再使用合成占位。本文件记录数据来源、计算规则、我方实现与已知局限。
 
-## 1. 有真实来源（实际联网打开/下载核对）
+## 1. 真实数据源（已下载、处理）
 
-- **Harbor 任务格式与 verifier 约定**：`harbor-framework/harbor` 仓库的 `examples/tasks/hello-world/` 与官方文档 https://harborframework.com/docs/tasks 。`tests/test.sh` 是 verifier 入口，写 `/logs/verifier/reward.txt`（多维度可写 `reward.json`）。
-- **CellGemma 论文报告**：下载 https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf 并抽取正文：
-  - p.1 Abstract：Gemma 4 架构、4.5B effective parameters；564M single-cell profiles / 500B tokens；fine-tuned on 10 datasets、15,905 perturbations、235 cell lines、20 tissue lineages；32 held-out settings；recovers 49% of achievable biological signal on differential expression correlation vs 33% population-mean baseline、31% best broad-coverage published model。
-  - p.6 §2.2：指标族为 magnitude/direction（PearsonΔ = correlation on differentially expressed genes、DEG R²、DE Spearman LFC）与 ranking（ROC-AUC、PR-AUC、significance recall、gene-set overlap）；Normalized Recovery 0 = unperturbed control、1 = empirical upper bound（split-half）；mean-shift baseline 定义。
-  - p.4：cell sentence（按表达量排序的 top-1000 基因）、扰动描述（小分子 SMILES / 基因-细胞因子互作网络文本）、残差响应；p.16：Limitations。
-- **Hugging Face 模型卡摘要**：`google/cellgemma-e4b`，Apache-2.0，base model `google/gemma-4-E4B-it`，7.73B 参数；相关架构摘要：weights 15.5 GB / 3 shards、13 个数据集专属 ExpressionDecoder（每个约 2,699 参数）、`controls_sample.json`、`kg_sentences.json`。
-- **用户提供的材料（我未独立二次核验）**：官方后训练 = CPT（445M cell sentences）+ 全参 SFT（118M profiles、13k steps、batch 256、16K ctx、lr 5e-4→5e-5、512 TPU v5p），无 RL；官方 repo 只发布推理代码；固定 prompt `<bos><|turn>user…`；ExpressionDecoder 数据集专属。
+| Task | 数据集 | 获取方式 | 使用范围 | 设定数 |
+|---|---|---|---|---|
+| C1-small-molecule | GSE160244（Aissa et al. 2021，PC9 xenograft，72h 药物处理；scPerturb `AissaBenevolenskaya2021.h5ad`） | GEO / Zenodo record 13350497 | 119,071 cells × 17,820 genes；过滤 `ncounts > 500` 后 10,997 cells；药物 vs control：osimertinib、crizotinib、osimertinib+crizotinib（各 2,401–3,011 cells），control 3,075 cells | 3 |
+| G1-gene | Datlinger et al. 2017 Jurkat T 细胞 CRISPR 敲除筛选（scPerturb `DatlingerBock2017.h5ad`，GEO GSE92872） | Zenodo record 13350497 | 5,905 cells × 36,722 genes；TCR-stimulated 条件；control 705 cells，target-gene KO 107–156 cells；共 27 个可用 target（选取 6 个：NFATC1、FOS、NFKB1、EGR1、BACH2、JUNB） | 6 |
+| K1-cytokine | GSE96583（Kang et al. 2018 PBMC IFN-β 刺激；GEO 补充分发 mtx 2.1/2.2 + 元数据） | NCBI GEO | 29,065 cells，按元数据 `multiplets == singlet` 过滤后 24,600 cells；8 donors，ctrl/stim；6 个细胞类型（CD4 T、CD14 Mono、B、CD8 T、NK、FCGR3A+ Mono），各 756–5,256 cells/condition | 6 |
+| T1-clinical-tme | GSE115978（TISCH2 SKCM 临床队列 `SKCM_GSE115978_aPD1`；治疗后 vs 未治疗） | NCBI GEO | 7,186 cells × 23,686 genes；`treatment.group`：post.treatment vs treatment.naive；6 个细胞类型（Mal、T.CD8、T.CD4、B.cell、T.cell、Macrophage） | 6 |
 
-## 2. 我写的实现与设计（不是官方代码、不是论文数值）
+注意：这四套是**真实公开数据**，但不完全等同于 CellGemma 论文用的那几条数据集（论文化学用 Tahoe/SciPlex/L1000、免疫用 Parse/Dong、遗传用 Nadig-Replogle/VCC/Norman 等；临床 TME 的 GSE115978 在论文 TISCH2 名单内）。如需与论文 32 个留出设定一一对应，还需替换/补充对应数据集。
 
-- `tasks/*/tests/verify/run.py`：轻量多设定 verifier（运行 `submission/infer.py`、解析 `log2fc` / `up_genes+down_genes` / `residual_sequence`、计算 PearsonΔ、DEG R²、DE Spearman LFC、AUROC、top-k overlap、归一化并写 reward）。**不是 CellGemma 官方评测代码**；指标公式是按论文 p.6 定义的近似实现（如在参考 DE 基因上算 PearsonΔ、DEG R² = Pearson²、AUROC 取 |pred| 排序等），需与论文附录 / 官方实现核对。
-- `reward_s = clip((m − mean_shift) / (split_half − mean_shift), 0, 1)`、task reward 取各设定均值：基准设计，不是论文原词。
-- 32 个留出设定的具体清单、各 task 的正式 `settings.json` / `inputs/` / `golden/`：**尚未生成**。
+## 2. 金标与参考分的计算规则（scripts/build_*.py）
 
-## 3. 占位合成（不可当结果引用）
+- 归一化：每个细胞原始计数 → CP10K → log1p；pseudobulk 均值 = 组内细胞 log1p(CP10K) 的平均。
+- 效应量：`delta = mean(treated) − mean(control)`（log1p CP10K 空间）。
+- DE 定义：在至少一组中检出率 ≥ 10% 的基因里，按 `|delta|` 取 top-50 上调 + top-50 下调（`k = 50`）；`gene_scores` 保存检出率 ≥ 2% 的所有基因的 `delta`。
+- `ref_scores.mean_shift`：同数据集“其它设定”的平均效应（其它细胞类型 / 其它 target KO / 其它药物条件，不含本设定自身）在该设定 DE 基因上的 PearsonΔ（相关）。
+- `ref_scores.split_half`：同一设定的两半独立细胞（按 donor / replicate / sample 分层随机二分，或随机二分）分别算 delta，在 DE 基因上求 PearsonΔ；K1 取 5 个种子、G1 取 5 个、T1 取 3 个、C1 取 5 个种子的均值；上限截到 0.999。
+- Verifier（`tests/verify/run.py`）对每个设定运行 `infer.py`，把预测映射为基因分数（`log2fc` / `up+down` / `residual_sequence`），在 `golden` 的 DE 基因上算 PearsonΔ（`metric = pearson_delta`，缺失基因按 0），再算 `reward_s = clip((m − mean_shift)/(split_half − mean_shift), 0, 1)`，task reward = 各设定均值。
 
-- `tasks/*/tests/settings.json`：目前只有一个 `placeholder_synthetic` 设定（`placeholder: true`）。
-- `tasks/*/tests/inputs/placeholder_synthetic.json`：合成输入（G001–G080 等）。
-- `tasks/*/tests/golden/placeholder_synthetic.json`：随机数生成的合成 `gene_scores` / `up_genes` / `down_genes`（G001–G080），**不含实测数据**；原先把 `ref_scores` 设成 0.15 / 0.85 是随手占位，已删除；未标定时 verifier 返回 `reward = 0` 且 `calibration = "missing_ref_scores"`。
-- 之前 `examples/hiv-infection` 的 golden（G001–G080）同样是合成演示，已从仓库删除。
+## 3. 我方实现 / 与官方口径的差异
 
-## 4. 待办（必须基于真实数据 / 实测完成）
+- `tests/verify/run.py` 是我们自己写的轻量 verifier，**不是 CellGemma 官方评测代码**；指标的精确公式（DE 选取用 |delta| 排序而非 Wilcoxon/t 检验、DEG R² 为 Pearson²、AUROC 取 |pred| 排序等）是按论文 p.6 定义的近似，需与论文附录/官方实现逐项核对。
+- `reward_s` 的归一化公式是基准设计（0 = mean-shift 基线，1 = split-half 上限），不是论文原文。
 
-1. 从 CellGemma 报告附录提取 32 个留出设定的定义（数据集、扰动、细胞系/供体划分）。
-2. 获取/准备对应公开数据的实测 DE 签名作为 golden（按各自许可分发）。
-3. 用真实数据计算每个设定的 mean-shift 与 split-half 参考分。
-4. 与 CellGemma 官方推理代码 / 论文指标逐项对齐 verifier 实现。
-5. 在真实 golden 上跑 pilot，再谈结果与排名。
+## 4. 已知局限（需在论文/README 明说）
+
+- **区间很窄的设定**：K1 的 6 个设定 mean_shift 0.843–0.963、split_half 0.992–0.999（IFN-β 响应在 PBMC 各类细胞间高度共享）；C1 的 osimertinib（ms 0.967, sh 0.998）与组合（0.968, 0.998；组合近似两药加和）。这些设定的 reward 动态范围很小（~0.03），单样本噪声影响大。
+- C1 只有 3 个药物条件、G1 只选了 27 个可用 KO 中的 6 个，选样带主观性。
+- 按既定数据口径（公开数据 + 留出设定），这些数据集本身公开，且没有定义 agent 可见的训练划分；泄漏风险已知并接受。
+- 细胞层面过滤阈值（GSE160244 ncounts>500、GSE96583 singlet、其他原始注释过滤）由本脚本设定，可能与原论文不同。
+
+## 5. 待办
+
+1. 若要与 CellGemma 论文 32 个留出设定一一对应：替换/补充 Tahoe-100M、SciPlex3、L-000、Nadig/Replogle、VCC 2025、Norman、Parse 10M PBMC、Dong、其余 TISCH2 队列等数据集。
+2. 与 CellGemma 官方推理代码/论文附录对齐 verifier 指标。
+3. 设计 agent 可见的训练/验证划分（若转向离线控制泄漏）。

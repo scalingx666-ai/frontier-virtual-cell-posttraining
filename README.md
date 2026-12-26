@@ -74,7 +74,7 @@ tasks/
   T1-clinical-tme/          instruction.md, task.toml, environment/Dockerfile, tests/…
 ```
 
-The `tests/settings.json` in each task currently lists one synthetic `placeholder_synthetic` setting (genes `G001…G080`) so that the Harbor verifier runs end-to-end. The placeholder golden carries **no measured data and no calibrated reference scores**, so its reward is 0 (`calibration: missing_ref_scores`) until real `mean_shift` / `split_half` anchors and measured DE signatures are filled in. See `docs/PROVENANCE.md` for what is sourced, what is our implementation, and what is still synthetic.
+`tests/` in every task now carries **real measured settings** (no synthetic placeholders). Sources: `C1-small-molecule` = GSE160244 (Aissa et al. 2021, PC9 xenograft, 72 h osimertinib / crizotinib / combination; 3 settings); `G1-gene` = Datlinger et al. 2017 Jurkat CRISPR-KO screen (scPerturb `DatlingerBock2017.h5ad`; 6 gene settings); `K1-cytokine` = GSE96583 (Kang et al. 2018 PBMC IFN-β; 6 cell-type settings); `T1-clinical-tme` = GSE115978 (TISCH2 SKCM cohort, post-treatment vs treatment-naive; 6 cell-type settings). Each `golden/<setting>.json` holds a measured differential-expression signature (top-50 up / down DE genes, `gene_scores`) and real `mean_shift` / `split_half` reference scores computed from the same data. Exact rules and caveats: `docs/PROVENANCE.md`.
 
 ## Data & leakage note
 
