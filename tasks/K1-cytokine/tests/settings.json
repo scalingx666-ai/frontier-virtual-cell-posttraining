@@ -1,14 +1,44 @@
 {
-  "task_id": "K1-cytokine",
-  "track": "cytokine",
-  "placeholder": true,
-  "note": "Replace the placeholder setting with the CellGemma held-out settings for this track (inputs + measured golden + mean-shift / split-half reference scores).",
-  "settings": [
-    {
-      "id": "placeholder_synthetic",
-      "input": "inputs/placeholder_synthetic.json",
-      "golden": "golden/placeholder_synthetic.json",
-      "weight": 1.0
-    }
-  ]
+ "task_id": "K1-cytokine",
+ "track": "cytokine",
+ "placeholder": false,
+ "note": "Real settings from GSE96583 (IFN-beta PBMC, Kang et al. 2018); ref_scores are computed on real data: mean_shift = PearsonDelta of the mean effect of the other cell types; split_half = mean PearsonDelta between two donor-stratified halves across 5 seeds.",
+ "settings": [
+  {
+   "id": "ifnb_cd4_t_cells",
+   "input": "inputs/ifnb_cd4_t_cells.json",
+   "golden": "golden/ifnb_cd4_t_cells.json",
+   "weight": 1.0
+  },
+  {
+   "id": "ifnb_cd14__monocytes",
+   "input": "inputs/ifnb_cd14__monocytes.json",
+   "golden": "golden/ifnb_cd14__monocytes.json",
+   "weight": 1.0
+  },
+  {
+   "id": "ifnb_b_cells",
+   "input": "inputs/ifnb_b_cells.json",
+   "golden": "golden/ifnb_b_cells.json",
+   "weight": 1.0
+  },
+  {
+   "id": "ifnb_cd8_t_cells",
+   "input": "inputs/ifnb_cd8_t_cells.json",
+   "golden": "golden/ifnb_cd8_t_cells.json",
+   "weight": 1.0
+  },
+  {
+   "id": "ifnb_nk_cells",
+   "input": "inputs/ifnb_nk_cells.json",
+   "golden": "golden/ifnb_nk_cells.json",
+   "weight": 1.0
+  },
+  {
+   "id": "ifnb_fcgr3a__monocytes",
+   "input": "inputs/ifnb_fcgr3a__monocytes.json",
+   "golden": "golden/ifnb_fcgr3a__monocytes.json",
+   "weight": 1.0
+  }
+ ]
 }
