@@ -1,14 +1,26 @@
 {
-  "task_id": "C1-small-molecule",
-  "track": "small_molecule",
-  "placeholder": true,
-  "note": "Replace the placeholder setting with the CellGemma held-out settings for this track (inputs + measured golden + mean-shift / split-half reference scores).",
-  "settings": [
-    {
-      "id": "placeholder_synthetic",
-      "input": "inputs/placeholder_synthetic.json",
-      "golden": "golden/placeholder_synthetic.json",
-      "weight": 1.0
-    }
-  ]
+ "task_id": "C1-small-molecule",
+ "track": "small_molecule",
+ "placeholder": false,
+ "note": "Real settings from GSE160244 (Aissa et al. 2021, PC9 xenograft, 72h drug treatment; scPerturb AissaBenevolenskaya2021.h5ad). ref_scores: mean_shift = PearsonDelta of the mean effect of the other two drug conditions; split_half = mean PearsonDelta between two random cell halves (5 seeds).",
+ "settings": [
+  {
+   "id": "drug_osimertinib",
+   "input": "inputs/drug_osimertinib.json",
+   "golden": "golden/drug_osimertinib.json",
+   "weight": 1.0
+  },
+  {
+   "id": "drug_crizotinib",
+   "input": "inputs/drug_crizotinib.json",
+   "golden": "golden/drug_crizotinib.json",
+   "weight": 1.0
+  },
+  {
+   "id": "drug_osimertinib_crizotinib",
+   "input": "inputs/drug_osimertinib_crizotinib.json",
+   "golden": "golden/drug_osimertinib_crizotinib.json",
+   "weight": 1.0
+  }
+ ]
 }
