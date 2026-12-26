@@ -1,0 +1,5 @@
+{
+  "task_id": "hiv-infection",
+  "perturbation": {"type": "viral_infection", "name": "HIV-1"},
+  "cell_context": {"species": "human", "cell_type": "CD4+ T cell"}
+}
