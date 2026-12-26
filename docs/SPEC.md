@@ -1,7 +1,7 @@
 # FVCB-CellGemma：四类扰动后训练基准（SPEC v0.3）
 
 日期：2026-12-26  
-配套：`fvcb-v2-example/hiv-infection/`（Harbor verifier 例子可直接改造为这里的 tests/）
+配套：每个 task 自带 `environment/Dockerfile` 与 `tests/`（Harbor 标准 verifier：`tests/test.sh` → `tests/verify/run.py`）
 
 ## 一、定位
 
@@ -109,7 +109,7 @@ tests/
 
 `run.py` 流程：加载 settings → 对每个设定把 `inputs/<setting>.json` 交给 `/app/submission/infer.py`（子进程，断网，超时保护）→ 解析 `prediction.json`（`log2fc` / 上下调列表 / `residual_sequence`）→ 与 `golden/<setting>.json` 算 PearsonΔ、DEG R²、DE Spearman、AUROC、overlap → 按公式映射 `reward_s` → 平均写 `reward.txt`、明细写 `metrics.json`。
 
-实现可直接沿用 `fvcb-v2-example/hiv-infection/tests/verify/run.py` 的骨架（运行 infer.py、解析、门控、写 reward），把 metrics 换成上述 CellGemma 口径并改成多设定平均。
+当前四个 task 的 `tests/verify/run.py` 已实现上述多设定逻辑，并各带一个 `placeholder_synthetic` 占位设定（合成 golden，G001–G080）用于 verifier 冒烟测试；正式发布前把 `settings.json` / `inputs/` / `golden/` 替换为 CellGemma 留出设定与实测 DE 签名即可。`environment/Dockerfile` 只装依赖，不打包任何数据或金标；inputs/golden 只在 verifier 阶段经 `/tests` 注入。
 
 ## 九、Pilot 与风险
 

@@ -1,0 +1,14 @@
+{
+  "task_id": "K1-cytokine",
+  "track": "cytokine",
+  "placeholder": true,
+  "note": "Replace the placeholder setting with the CellGemma held-out settings for this track (inputs + measured golden + mean-shift / split-half reference scores).",
+  "settings": [
+    {
+      "id": "placeholder_synthetic",
+      "input": "inputs/placeholder_synthetic.json",
+      "golden": "golden/placeholder_synthetic.json",
+      "weight": 1.0
+    }
+  ]
+}
